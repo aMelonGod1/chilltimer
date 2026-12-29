@@ -180,13 +180,16 @@ object NativeBridge {
     private val FALLBACK_BRANDS = listOf(
         BrandInfo("mhi_152", "Mitsubishi Heavy Industries (152-bit / ZM-S)", "MHI 152-bit 38 kHz protocol"),
         BrandInfo("mhi_88", "Mitsubishi Heavy Industries (88-bit / ZJ-S)", "MHI 88-bit 38 kHz protocol"),
-        BrandInfo("midea", "Midea / Carrier / Toshiba OEM", "Coolix 38 kHz protocol"),
-        BrandInfo("gree", "Gree / Cooper&Hunter", "Gree 38 kHz protocol"),
+        BrandInfo("midea", "Midea / Coolix", "Coolix 38 kHz protocol"),
+        BrandInfo("gree", "Gree", "Gree 38 kHz protocol"),
         BrandInfo("daikin", "Daikin", "Daikin 38 kHz multi-frame protocol"),
         BrandInfo("panasonic", "Panasonic", "Panasonic 38 kHz AC protocol"),
-        BrandInfo("mitsubishi", "Mitsubishi Electric", "Mitsubishi 144-bit 38 kHz protocol"),
+        BrandInfo("mitsubishi", "Mitsubishi Electric (144-bit)", "Mitsubishi 144-bit 38 kHz protocol"),
+        BrandInfo("mitsubishi_112", "Mitsubishi Electric (112-bit)", "Mitsubishi 112-bit 38 kHz protocol"),
         BrandInfo("lg", "LG", "LG 28-bit 38 kHz AC protocol"),
         BrandInfo("samsung", "Samsung", "Samsung 38 kHz AC protocol"),
         BrandInfo("haier", "Haier", "Haier 38 kHz AC protocol"),
+        BrandInfo("toshiba", "Toshiba", "Toshiba 72-bit 38 kHz AC protocol"),
+        BrandInfo("fujitsu", "Fujitsu General", "Fujitsu AR-RAH2E 38 kHz AC protocol"),
     )
 }

@@ -1,14 +1,18 @@
 package com.chilltimer.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Schedule
@@ -85,7 +89,7 @@ fun MainScreen(
     val activeProfileLabel = if (state.profile.useCustomOffSignal && state.profile.customOffSignal != null) {
         "Custom IR"
     } else {
-        state.brands.firstOrNull { it.id == state.profile.brandId }?.name?.substringBefore(" /")
+        state.brands.firstOrNull { it.id == state.profile.brandId }?.name
             ?: state.profile.brandId.replaceFirstChar { it.uppercase() }
     }
 
@@ -107,9 +111,10 @@ fun MainScreen(
                             color = TextPrimary
                         )
                         Text(
-                            text = "AC: $activeProfileLabel",
+                            text = "$activeProfileLabel · Tap to pair",
                             style = MaterialTheme.typography.bodySmall,
-                            color = FrostIce
+                            color = FrostIce,
+                            modifier = Modifier.clickable { currentTab = ChillTab.SETUP }
                         )
                     }
                 },
@@ -127,12 +132,25 @@ fun MainScreen(
                         ),
                         modifier = Modifier.padding(end = 12.dp)
                     ) {
-                        Text(
-                            text = if (state.hasIrEmitter) "IR Ready" else "No IR Blaster",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (state.hasIrEmitter) EmeraldOk else AmberWarn,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .background(
+                                        color = if (state.isTransmitting) FrostCyan else if (state.hasIrEmitter) EmeraldOk else AmberWarn,
+                                        shape = CircleShape
+                                    )
+                            )
+                            Text(
+                                text = if (state.isTransmitting) "Sending IR" else if (state.hasIrEmitter) "IR Ready" else "No IR",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (state.isTransmitting) FrostCyan else if (state.hasIrEmitter) EmeraldOk else AmberWarn,
+                            )
+                        }
                     }
                 }
             )
@@ -206,6 +224,7 @@ fun MainScreen(
                     state = state,
                     onSelectBrand = viewModel::selectBuiltInBrand,
                     onTestBrandOff = viewModel::testBrandOff,
+                    onTestBrandCommand = viewModel::testBrandCommand,
                     onParseAndTestCustomIr = viewModel::parseAndTestCustomIr,
                     onTestCustomSignal = viewModel::testCustomSignal,
                     onSaveCustomOffSignal = viewModel::saveCustomOffSignal,

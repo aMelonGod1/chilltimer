@@ -123,10 +123,10 @@ mod tests {
     use serde_json::Value;
 
     #[test]
-    fn list_brands_json_returns_all_ten_brands() {
+    fn list_brands_json_returns_all_thirteen_brands() {
         let json = list_brands_json();
         let arr: Vec<Value> = serde_json::from_str(&json).unwrap();
-        assert_eq!(arr.len(), 10);
+        assert_eq!(arr.len(), 13);
         let ids: Vec<&str> = arr.iter().map(|v| v["id"].as_str().unwrap()).collect();
         for expected in [
             "mhi_152",
@@ -136,9 +136,12 @@ mod tests {
             "daikin",
             "panasonic",
             "mitsubishi",
+            "mitsubishi_112",
             "lg",
             "samsung",
             "haier",
+            "toshiba",
+            "fujitsu",
         ] {
             assert!(ids.contains(&expected), "Missing brand {}", expected);
         }

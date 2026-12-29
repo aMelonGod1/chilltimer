@@ -317,13 +317,23 @@ class ChillTimerViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun testBrandOff(brandId: String) {
+        testBrandCommand(brandId, AcCommand(power = false, tempC = 24, mode = AcMode.COOL, fan = AcFanSpeed.AUTO), "Power OFF")
+    }
+
+    fun testBrandCommand(brandId: String, command: AcCommand, label: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isTransmitting = true) }
-            val message = when (val encoded = NativeBridge.encodeBrandOff(brandId)) {
+            val encoded = if (!command.power) {
+                NativeBridge.encodeBrandOff(brandId)
+            } else {
+                NativeBridge.encodeAcCommand(brandId, command)
+            }
+            val brandName = _uiState.value.brands.firstOrNull { it.id == brandId }?.name ?: brandId
+            val message = when (encoded) {
                 is NativeResult.Success -> {
                     when (val tx = irController.transmitOnce(encoded.value)) {
                         is TransmitResult.Success ->
-                            "Test OFF sent for $brandId (${tx.frequencyHz / 1000} kHz). Did your AC beep?"
+                            "Sent $label ($brandName · ${tx.frequencyHz / 1000} kHz). Did your AC beep?"
                         is TransmitResult.Error -> tx.message
                     }
                 }

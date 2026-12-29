@@ -1,13 +1,16 @@
 pub mod daikin;
+pub mod fujitsu;
 pub mod gree;
 pub mod haier;
 pub mod lg;
 pub mod midea;
 pub mod mitsubishi;
+pub mod mitsubishi_112;
 pub mod mitsubishi_heavy;
 pub mod panasonic;
 pub mod parser;
 pub mod samsung;
+pub mod toshiba;
 
 use crate::models::{AcCommand, BrandInfo, IrSignal};
 
@@ -145,8 +148,13 @@ pub fn list_brands() -> Vec<BrandInfo> {
         },
         BrandInfo {
             id: "mitsubishi".to_string(),
-            name: "Mitsubishi Electric".to_string(),
+            name: "Mitsubishi Electric (144-bit)".to_string(),
             notes: "144-bit (18-byte) repeated frame protocol with additive checksum".to_string(),
+        },
+        BrandInfo {
+            id: "mitsubishi_112".to_string(),
+            name: "Mitsubishi Electric (112-bit)".to_string(),
+            notes: "112-bit (14-byte) MSZ-GE/GL/FH/EF protocol with additive checksum".to_string(),
         },
         BrandInfo {
             id: "lg".to_string(),
@@ -164,6 +172,16 @@ pub fn list_brands() -> Vec<BrandInfo> {
             notes: "13-byte (104-bit) AC protocol with double-pulse header and additive checksum"
                 .to_string(),
         },
+        BrandInfo {
+            id: "toshiba".to_string(),
+            name: "Toshiba".to_string(),
+            notes: "72-bit (9-byte) RAS repeated-frame protocol with XOR checksum".to_string(),
+        },
+        BrandInfo {
+            id: "fujitsu".to_string(),
+            name: "Fujitsu General".to_string(),
+            notes: "AR-RAH2E / AR-RY4 7-byte OFF & 16-byte state protocol".to_string(),
+        },
     ]
 }
 
@@ -179,9 +197,12 @@ pub fn encode_brand_command(brand_id: &str, cmd: &AcCommand) -> Result<IrSignal,
         "daikin" => daikin::encode_command(cmd),
         "panasonic" => panasonic::encode_command(cmd),
         "mitsubishi" => mitsubishi::encode_command(cmd),
+        "mitsubishi_112" => mitsubishi_112::encode_command(cmd),
         "lg" => lg::encode_command(cmd),
         "samsung" => samsung::encode_command(cmd),
         "haier" => haier::encode_command(cmd),
+        "toshiba" => toshiba::encode_command(cmd),
+        "fujitsu" => fujitsu::encode_command(cmd),
         _ => return Err(format!("Unknown AC brand ID: '{}'", brand_id)),
     };
     validate_signal(signal.frequency_hz, &signal.pattern_us)?;
@@ -200,9 +221,12 @@ pub fn encode_brand_off(brand_id: &str) -> Result<IrSignal, String> {
         "daikin" => daikin::encode_off(),
         "panasonic" => panasonic::encode_off(),
         "mitsubishi" => mitsubishi::encode_off(),
+        "mitsubishi_112" => mitsubishi_112::encode_off(),
         "lg" => lg::encode_off(),
         "samsung" => samsung::encode_off(),
         "haier" => haier::encode_off(),
+        "toshiba" => toshiba::encode_off(),
+        "fujitsu" => fujitsu::encode_off(),
         _ => return Err(format!("Unknown AC brand ID: '{}'", brand_id)),
     };
     validate_signal(signal.frequency_hz, &signal.pattern_us)?;
@@ -214,7 +238,7 @@ mod tests {
     use super::*;
     use crate::models::{AcMode, FanSpeed};
 
-    const ALL_BRANDS: [&str; 10] = [
+    const ALL_BRANDS: [&str; 13] = [
         "mhi_152",
         "mhi_88",
         "midea",
@@ -222,9 +246,12 @@ mod tests {
         "daikin",
         "panasonic",
         "mitsubishi",
+        "mitsubishi_112",
         "lg",
         "samsung",
         "haier",
+        "toshiba",
+        "fujitsu",
     ];
 
     #[test]

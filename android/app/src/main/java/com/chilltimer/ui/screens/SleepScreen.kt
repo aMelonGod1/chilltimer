@@ -1,7 +1,10 @@
 package com.chilltimer.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,17 +43,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chilltimer.data.ChillTimerUiState
 import com.chilltimer.ui.theme.CoralContainer
 import com.chilltimer.ui.theme.CoralDanger
+import com.chilltimer.ui.theme.CoralDeep
 import com.chilltimer.ui.theme.FrostCyan
 import com.chilltimer.ui.theme.FrostDeep
 import com.chilltimer.ui.theme.FrostIce
+import com.chilltimer.ui.theme.FrostTeal
+import com.chilltimer.ui.theme.GlassBorder
+import com.chilltimer.ui.theme.HeroGlowBottom
+import com.chilltimer.ui.theme.HeroGlowTop
 import com.chilltimer.ui.theme.SlateBorder
 import com.chilltimer.ui.theme.SlateCard
 import com.chilltimer.ui.theme.SlateCardElevated
@@ -68,6 +83,7 @@ fun SleepScreen(
     onCancelTimer: () -> Unit,
     onTurnAcOffNow: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     var customMinutesText by rememberSaveable { mutableStateOf("45") }
     val scrollState = rememberScrollState()
 
@@ -78,143 +94,222 @@ fun SleepScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Active Countdown Card or Idle Hero Card
+        // Hero Circular Countdown Dial Card
         val activeTimer = state.activeSleepTimer
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = SlateCard),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             border = BorderStroke(
                 1.dp,
-                if (activeTimer != null) FrostCyan.copy(alpha = 0.5f) else SlateBorder
+                if (activeTimer != null) FrostCyan.copy(alpha = 0.55f) else GlassBorder
             )
         ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(HeroGlowTop, HeroGlowBottom)
+                        )
+                    )
+                    .padding(22.dp),
+                contentAlignment = Alignment.Center
             ) {
-                if (activeTimer != null) {
-                    val remainingMs = (activeTimer.triggerEpochMs - state.nowEpochMs).coerceAtLeast(0L)
-                    val formattedRemaining = formatCountdown(remainingMs)
-                    val triggerClock = formatClockTime(activeTimer.triggerEpochMs)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (activeTimer != null) {
+                        val totalMs = (activeTimer.triggerEpochMs - activeTimer.startedAtEpochMs).coerceAtLeast(1L)
+                        val remainingMs = (activeTimer.triggerEpochMs - state.nowEpochMs).coerceAtLeast(0L)
+                        val progress = (remainingMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+                        val formattedRemaining = formatCountdown(remainingMs)
+                        val triggerClock = formatClockTime(activeTimer.triggerEpochMs)
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Bedtime,
-                            contentDescription = null,
-                            tint = FrostCyan,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "AC SHUTOFF ARMED",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = FrostCyan
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = formattedRemaining,
-                        style = MaterialTheme.typography.displayLarge.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 46.sp,
-                        ),
-                        color = TextPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Turns AC OFF at $triggerClock · ${activeTimer.repeatBurstCount}x IR burst",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
-                    )
-
-                    if (activeTimer.preFireReminderMins != null && activeTimer.reminderEpochMs != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            color = FrostDeep.copy(alpha = 0.6f),
-                            shape = RoundedCornerShape(50),
+                        Box(
+                            modifier = Modifier.size(216.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.NotificationsActive,
-                                    contentDescription = null,
-                                    tint = FrostIce,
-                                    modifier = Modifier.size(14.dp)
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
+                                drawArc(
+                                    color = SlateCardElevated,
+                                    startAngle = -90f,
+                                    sweepAngle = 360f,
+                                    useCenter = false,
+                                    style = stroke
                                 )
+                                drawArc(
+                                    brush = Brush.sweepGradient(
+                                        colors = listOf(FrostCyan, FrostTeal, FrostIce, FrostCyan)
+                                    ),
+                                    startAngle = -90f,
+                                    sweepAngle = 360f * progress,
+                                    useCenter = false,
+                                    style = stroke
+                                )
+                            }
+
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Bedtime,
+                                        contentDescription = null,
+                                        tint = FrostCyan,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = "ARMED",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = FrostCyan
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Aim reminder ${activeTimer.preFireReminderMins} min before",
+                                    text = formattedRemaining,
+                                    style = MaterialTheme.typography.displayLarge.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 34.sp,
+                                    ),
+                                    color = TextPrimary
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "OFF at $triggerClock",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = FrostIce
                                 )
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        FilledTonalButton(
-                            onClick = { onExtendTimer(15) },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = SlateCardElevated,
-                                contentColor = FrostIce
-                            )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Surface(
+                                color = FrostDeep.copy(alpha = 0.65f),
+                                shape = RoundedCornerShape(50),
+                            ) {
+                                Text(
+                                    text = "${activeTimer.repeatBurstCount}x IR burst",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = FrostIce,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                            if (activeTimer.preFireReminderMins != null && activeTimer.reminderEpochMs != null) {
+                                Surface(
+                                    color = FrostDeep.copy(alpha = 0.65f),
+                                    shape = RoundedCornerShape(50),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.NotificationsActive,
+                                            contentDescription = null,
+                                            tint = FrostIce,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = "${activeTimer.preFireReminderMins}m aim alert",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = FrostIce
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(18.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onExtendTimer(15)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SlateCardElevated,
+                                    contentColor = FrostIce
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("15 min", fontWeight = FontWeight.SemiBold)
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onCancelTimer()
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, CoralDanger.copy(alpha = 0.6f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = CoralDanger)
+                            ) {
+                                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier.size(136.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                drawArc(
+                                    color = SlateCardElevated,
+                                    startAngle = 0f,
+                                    sweepAngle = 360f,
+                                    useCenter = false,
+                                    style = Stroke(width = 8.dp.toPx())
+                                )
+                            }
                             Icon(
-                                imageVector = Icons.Rounded.Add,
+                                imageVector = Icons.Rounded.Bedtime,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                tint = FrostCyan,
+                                modifier = Modifier.size(46.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("15m")
                         }
-
-                        OutlinedButton(
-                            onClick = onCancelTimer,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, CoralDanger.copy(alpha = 0.6f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = CoralDanger)
-                        ) {
-                            Text("Cancel")
-                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Sleep Timer Ready",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Tap a preset below to auto-shutoff your AC. Keep your phone's top IR blaster aimed toward the unit.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
                     }
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Bedtime,
-                        contentDescription = null,
-                        tint = FrostCyan,
-                        modifier = Modifier.size(36.dp)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "No Sleep Timer Active",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Pick a quick countdown below. Keep the top IR blaster aimed toward your AC.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
-                    )
                 }
             }
         }
@@ -222,9 +317,9 @@ fun SleepScreen(
         // Quick Countdown Presets
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = SlateCard),
-            border = BorderStroke(1.dp, SlateBorder)
+            border = BorderStroke(1.dp, GlassBorder)
         ) {
             Column(
                 modifier = Modifier
@@ -235,21 +330,26 @@ fun SleepScreen(
                 Text(
                     text = "Quick Sleep Countdown",
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = TextPrimary
                 )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val presets = listOf(15 to "15m", 30 to "30m", 60 to "1h", 120 to "2h")
+                    val presets = listOf(15 to "15m", 30 to "30m", 60 to "1h", 120 to "2h", 180 to "3h")
                     presets.forEach { (mins, label) ->
                         FilledTonalButton(
-                            onClick = { onStartTimer(mins) },
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onStartTimer(mins)
+                            },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
                             shape = RoundedCornerShape(14.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = SlateCardElevated,
                                 contentColor = FrostIce
@@ -290,6 +390,7 @@ fun SleepScreen(
                         onClick = {
                             val mins = customMinutesText.toIntOrNull()
                             if (mins != null && mins > 0) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onStartTimer(mins)
                             }
                         },
@@ -309,14 +410,17 @@ fun SleepScreen(
 
         // Big Turn AC OFF Now Button
         Button(
-            onClick = onTurnAcOffNow,
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onTurnAcOffNow()
+            },
             enabled = !state.isTransmitting,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp),
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = CoralDanger,
+                containerColor = CoralDeep,
                 contentColor = TextPrimary,
                 disabledContainerColor = CoralContainer,
             )
