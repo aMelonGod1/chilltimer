@@ -148,7 +148,7 @@ private val PAIR_TEST_ACTIONS = listOf(
         prompt = "Tap to set 20°C Cool — does the AC display change to 20°?",
         icon = Icons.Rounded.Thermostat,
         accent = FrostTeal,
-        command = AcCommand(power = true, tempC = 20, mode = AcMode.COOL, fan = AcFanSpeed.MED),
+        command = AcCommand(power = true, tempC = 20, mode = AcMode.COOL, fan = AcFanSpeed.MEDIUM),
     ),
     PairTestAction(
         id = "warm_27",
