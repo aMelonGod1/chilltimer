@@ -194,7 +194,7 @@ data class AcSchedule(
 }
 
 data class AcProfile(
-    val brandId: String = "midea",
+    val brandId: String = "mhi_152",
     val useCustomOffSignal: Boolean = false,
     val customOffSignal: IrSignal? = null,
 ) {
@@ -210,7 +210,7 @@ data class AcProfile(
 
     companion object {
         fun fromJson(obj: JSONObject): AcProfile = AcProfile(
-            brandId = obj.optString("brand_id", "midea"),
+            brandId = obj.optString("brand_id", "mhi_152"),
             useCustomOffSignal = obj.optBoolean("use_custom_off_signal", false),
             customOffSignal = obj.optJSONObject("custom_off_signal")?.let { IrSignal.fromJson(it) },
         )

@@ -4,6 +4,7 @@ pub mod haier;
 pub mod lg;
 pub mod midea;
 pub mod mitsubishi;
+pub mod mitsubishi_heavy;
 pub mod panasonic;
 pub mod parser;
 pub mod samsung;
@@ -108,6 +109,18 @@ pub fn validate_signal(frequency_hz: u32, pattern_us: &[u32]) -> Result<(), Stri
 pub fn list_brands() -> Vec<BrandInfo> {
     vec![
         BrandInfo {
+            id: "mhi_152".to_string(),
+            name: "Mitsubishi Heavy Industries (152-bit / ZM-S)".to_string(),
+            notes: "MHI SRK-ZM/ZMXA / RLA502A700B 152-bit inverted-pair protocol (try first for MHI)"
+                .to_string(),
+        },
+        BrandInfo {
+            id: "mhi_88".to_string(),
+            name: "Mitsubishi Heavy Industries (88-bit / ZJ-S)".to_string(),
+            notes: "MHI SRK-ZJ / RKX502A001C 88-bit inverted-pair protocol (older MHI units)"
+                .to_string(),
+        },
+        BrandInfo {
             id: "midea".to_string(),
             name: "Midea / Coolix".to_string(),
             notes: "48-bit complemented dual-frame protocol (also Carrier, Toshiba, Comfee OEMs)"
@@ -157,6 +170,10 @@ pub fn list_brands() -> Vec<BrandInfo> {
 pub fn encode_brand_command(brand_id: &str, cmd: &AcCommand) -> Result<IrSignal, String> {
     let id = brand_id.trim().to_ascii_lowercase();
     let signal = match id.as_str() {
+        "mhi_152" | "mitsubishi_heavy" | "mitsubishi_heavy_152" => {
+            mitsubishi_heavy::encode_152_command(cmd)
+        }
+        "mhi_88" | "mitsubishi_heavy_88" => mitsubishi_heavy::encode_88_command(cmd),
         "midea" => midea::encode_command(cmd),
         "gree" => gree::encode_command(cmd),
         "daikin" => daikin::encode_command(cmd),
@@ -174,6 +191,10 @@ pub fn encode_brand_command(brand_id: &str, cmd: &AcCommand) -> Result<IrSignal,
 pub fn encode_brand_off(brand_id: &str) -> Result<IrSignal, String> {
     let id = brand_id.trim().to_ascii_lowercase();
     let signal = match id.as_str() {
+        "mhi_152" | "mitsubishi_heavy" | "mitsubishi_heavy_152" => {
+            mitsubishi_heavy::encode_152_off()
+        }
+        "mhi_88" | "mitsubishi_heavy_88" => mitsubishi_heavy::encode_88_off(),
         "midea" => midea::encode_off(),
         "gree" => gree::encode_off(),
         "daikin" => daikin::encode_off(),
@@ -193,7 +214,9 @@ mod tests {
     use super::*;
     use crate::models::{AcMode, FanSpeed};
 
-    const ALL_BRANDS: [&str; 8] = [
+    const ALL_BRANDS: [&str; 10] = [
+        "mhi_152",
+        "mhi_88",
         "midea",
         "gree",
         "daikin",

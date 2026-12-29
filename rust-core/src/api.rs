@@ -123,12 +123,14 @@ mod tests {
     use serde_json::Value;
 
     #[test]
-    fn list_brands_json_returns_all_eight_brands() {
+    fn list_brands_json_returns_all_ten_brands() {
         let json = list_brands_json();
         let arr: Vec<Value> = serde_json::from_str(&json).unwrap();
-        assert_eq!(arr.len(), 8);
+        assert_eq!(arr.len(), 10);
         let ids: Vec<&str> = arr.iter().map(|v| v["id"].as_str().unwrap()).collect();
         for expected in [
+            "mhi_152",
+            "mhi_88",
             "midea",
             "gree",
             "daikin",

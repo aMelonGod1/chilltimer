@@ -178,6 +178,8 @@ object NativeBridge {
     }
 
     private val FALLBACK_BRANDS = listOf(
+        BrandInfo("mhi_152", "Mitsubishi Heavy Industries (152-bit / ZM-S)", "MHI 152-bit 38 kHz protocol"),
+        BrandInfo("mhi_88", "Mitsubishi Heavy Industries (88-bit / ZJ-S)", "MHI 88-bit 38 kHz protocol"),
         BrandInfo("midea", "Midea / Carrier / Toshiba OEM", "Coolix 38 kHz protocol"),
         BrandInfo("gree", "Gree / Cooper&Hunter", "Gree 38 kHz protocol"),
         BrandInfo("daikin", "Daikin", "Daikin 38 kHz multi-frame protocol"),
